@@ -13,27 +13,27 @@ The following lists the tools and frameworks, that are used in the project.
 
 The following is a collection of short hints on how to do the most essential things in a GitLab CI/CD pipeline:
 
-- How to delay a job until another job is done: 
+- How to delay a job until another job is done: Use needs to execute jobs out-of-order.
 
-- How to change the image used in a task: 
+- How to change the image used in a task: Use image to specify a Docker image that the job runs in.
     
-- How do you start a task manually:
+- How do you start a task manually: click the run button next to the task.
 
-- The Script part of the config file - what is it good for?
+- The Script part of the config file - what is it good for?  It defines the sequence of commands that your CI/CD pipeline will execute.
 
-- If I want a task to run for every branch I put it into the stage ??
+- If I want a task to run for every branch I put it into the stage ??	Add "branches" into only-block.
 
-- If I want a task to run for every merge request I put it into the stage ??
+- If I want a task to run for every merge request I put it into the stage ??  Add "merge_request" into only-block.
 
-- If I want a task to run for every commit to the main branch I put it into the stage ??
+- If I want a task to run for every commit to the main branch I put it into the stage ?? Add "main" into only-block.
 
 # flake8 / flakeheaven
 
-- What is the purpose of flake8?
+- What is the purpose of flake8?  Analyze, check source code.
 
-- What types of problems does it detect
+- What types of problems does it detect?  Syntax errors, typos, bad formatting, incorrect styling...
 
-- Why should you use a tool like flake8 in a serious project?
+- Why should you use a tool like flake8 in a serious project?  It helps to prevent bugs, save time for developer.
 
 ## Run flake8 on your local Computer
 
