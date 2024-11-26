@@ -77,11 +77,11 @@ If you like it convenient: Add a button for flake8 to your toolbar!
 
 # SonarQube
 
-- What is the purpose of SonarQube?
+- What is the purpose of SonarQube?	Check Code against an extensive set of rules that cover many attributes of code, such as maintainability, reliability, and security issues on each merge/pull request.
 
-- What is the purpose of the quality rules of SonarQube?
+- What is the purpose of the quality rules of SonarQube?  SonarQube executes rules on source code to generate issues.
 
-- What is the purpose of the quality gates of SonarQube?
+- What is the purpose of the quality gates of SonarQube?  Quality gates enforce a quality policy in your organization by answering one question: is my project ready for release?
 
 
 ## Run SonarLint on your local Computer
