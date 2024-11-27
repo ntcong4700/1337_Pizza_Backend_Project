@@ -1,24 +1,26 @@
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 
-from tests.integration.api.v1.test_user import db
+from tests.integration.api.v1.test_user import db   # noqa: F401
 
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
 from decimal import Decimal
 
-def test_pizza_type_crd(db):
-    new_pizza_type_name = "test_pizza_type"
-    new_price = Decimal('5.2')
-    new_description = "test_description"
 
-    new_dough_name = "test_dough"
+def test_pizza_type_crd(db):    # noqa: F811
+    new_pizza_type_name = 'test_pizza_type'
+    new_price = Decimal('5.2')
+    new_description = 'test_description'
+
+    new_dough_name = 'test_dough'
     new_dough_price = Decimal('5.2')
-    new_dough_description = "test_dough_description"
+    new_dough_description = 'test_dough_description'
     new_stock = 10
 
-    dough = DoughCreateSchema(name=new_dough_name, price=new_dough_price, description=new_dough_description,
+    dough = DoughCreateSchema(name=new_dough_name, price=new_dough_price,
+                              description=new_dough_description,
                               stock=new_stock)
     db_dough = dough_crud.create_dough(dough, db)
     new_dough_id = db_dough.id
@@ -26,7 +28,8 @@ def test_pizza_type_crd(db):
     number_of_pizza_types_before = len(pizza_type_crud.get_all_pizza_types(db))
 
     # Arrange: Instantiate a new pizza_type object
-    pizza_type = PizzaTypeCreateSchema(name=new_pizza_type_name, price=new_price, description=new_description, dough_id=new_dough_id)
+    pizza_type = PizzaTypeCreateSchema(name=new_pizza_type_name, price=new_price,
+                                       description=new_description, dough_id=new_dough_id)
 
     # Act: Add pizza_type to database
     db_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)

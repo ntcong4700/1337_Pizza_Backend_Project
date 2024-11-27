@@ -1,20 +1,23 @@
 import app.api.v1.endpoints.order.address.crud as address_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 
-from tests.integration.api.v1.test_user import db
+from tests.integration.api.v1.test_user import db   # noqa: F401
 
-def test_address_crd(db):
-    new_street = "test_street"
-    new_post_code = "test_postcode"
+
+def test_address_crd(db):   # noqa: F811
+    new_street = 'test_street'
+    new_post_code = 'test_postcode'
     new_house_number = 39
-    new_country = "test_country"
-    new_town = "test_town"
-    new_first_name = "test_first_name"
-    new_last_name = "test_last_name"
+    new_country = 'test_country'
+    new_town = 'test_town'
+    new_first_name = 'test_first_name'
+    new_last_name = 'test_last_name'
     number_of_address_before = len(address_crud.get_all_addresses(db))
 
     # Arrange: Instantiate a new address object
-    address = AddressCreateSchema(street=new_street, post_code=new_post_code, house_number=new_house_number, country=new_country, town=new_town, first_name=new_first_name, last_name=new_last_name)
+    address = AddressCreateSchema(street=new_street, post_code=new_post_code,
+                                  house_number=new_house_number, country=new_country,
+                                  town=new_town, first_name=new_first_name, last_name=new_last_name)
 
     # Act: Add address to database
     db_address = address_crud.create_address(address, db)
@@ -38,12 +41,12 @@ def test_address_crd(db):
     assert read_address.last_name == new_last_name
 
     # Act: Delete address
-    address_crud.delete_address_by_id(created_address_id,db)
+    address_crud.delete_address_by_id(created_address_id, db)
 
     # Assert: Correct number of address in database after deletion
     addresses = address_crud.get_all_addresses(db)
     assert len(addresses) == number_of_address_before
 
     # Assert: Correct address was deleted from database
-    deleted_address = address_crud.delete_address_by_id(created_address_id,db)
+    deleted_address = address_crud.delete_address_by_id(created_address_id, db)
     assert deleted_address is None

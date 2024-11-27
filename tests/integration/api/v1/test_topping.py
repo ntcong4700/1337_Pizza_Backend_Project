@@ -1,19 +1,21 @@
 import app.api.v1.endpoints.topping.crud as topping_crud
 from app.api.v1.endpoints.topping.schemas import ToppingCreateSchema
 
-from tests.integration.api.v1.test_user import db
+from tests.integration.api.v1.test_user import db   # noqa: F401
 
 from decimal import Decimal as Dc
 
-def test_topping_crd(db):
-    new_topping_name = "test_topping"
+
+def test_topping_crd(db):   # noqa: F811
+    new_topping_name = 'test_topping'
     new_price = Dc('5.2')
-    new_description = "test_description"
+    new_description = 'test_description'
     new_stock = 10
     number_of_toppings_before = len(topping_crud.get_all_toppings(db))
 
     # Arrange: Instantiate a new topping object
-    topping = ToppingCreateSchema(name=new_topping_name, price=new_price, description=new_description, stock=new_stock)
+    topping = ToppingCreateSchema(name=new_topping_name, price=new_price,
+                                  description=new_description, stock=new_stock)
 
     # Act: Add topping to database
     db_topping = topping_crud.create_topping(topping, db)

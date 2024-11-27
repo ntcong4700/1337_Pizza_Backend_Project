@@ -67,6 +67,7 @@ create_development_container_image:
 
 sonarqube-check:
   stage: commit
+  needs: [integration_testing]
   image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
@@ -102,6 +103,31 @@ flake8_checking:
     - master
   except:
     - schedules
+
+integration_testing:
+  stage: commit
+  needs:
+    - create_development_container_image
+  image:
+    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
+    entrypoint: [ "" ]
+  service:
+    - name: postgres:15.0-alpine
+      alias: db-dev
+  before_script:
+    - PYTHONPATH=. alembic upgrade head
+  script:
+    - PYTHONPATH=. pytest -x --junitxml=report_integration_tests.xml --cov=app --cov-config=.coveragerc --cov-report=xml:integration_coverage.xml tests/integration/
+  allow_failure: false
+  artifacts:
+    path:
+      - integration_coverage.xml
+    reports:
+      junit: report_integration_tests.xml
+  only:
+    - branches
+    - merge_requests
+    - main
 
 create_release_candidate:
   stage: acceptance

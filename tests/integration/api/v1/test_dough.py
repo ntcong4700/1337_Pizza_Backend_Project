@@ -1,19 +1,21 @@
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
-from tests.integration.api.v1.test_user import db
+from tests.integration.api.v1.test_user import db   # noqa: F401
 
 from decimal import Decimal
 
-def test_dough_crd(db):
-    new_dough_name = "test_dough"
+
+def test_dough_crd(db):     # noqa: F811
+    new_dough_name = 'test_dough'
     new_dough_price = Decimal('5.2')
-    new_dough_description = "test_dough_description"
+    new_dough_description = 'test_dough_description'
     new_stock = 10
     number_of_dough_before = len(dough_crud.get_all_doughs(db))
 
     # Arrange: Instantiate a new dough object
-    dough = DoughCreateSchema(name=new_dough_name, price=new_dough_price, description=new_dough_description, stock=new_stock)
+    dough = DoughCreateSchema(name=new_dough_name, price=new_dough_price,
+                              description=new_dough_description, stock=new_stock)
 
     # Act: Add dough to database
     db_dough = dough_crud.create_dough(dough, db)

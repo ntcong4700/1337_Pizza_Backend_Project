@@ -1,19 +1,21 @@
 import app.api.v1.endpoints.beverage.crud as beverage_crud
 from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 
-from tests.integration.api.v1.test_user import db
+from tests.integration.api.v1.test_user import db   # noqa: F401
 
 from decimal import Decimal
 
-def test_beverage_crd(db):
-    new_beverage_name = "test_beverage"
+
+def test_beverage_crd(db):  # noqa: F811
+    new_beverage_name = 'test_beverage'
     new_price = Decimal('5.2')
-    new_description = "test_description"
+    new_description = 'test_description'
     new_stock = 10
     number_of_beverages_before = len(beverage_crud.get_all_beverages(db))
 
     # Arrange: Instantiate a new beverage object
-    beverage = BeverageCreateSchema(name=new_beverage_name, description=new_description, price=new_price, stock=new_stock)
+    beverage = BeverageCreateSchema(name=new_beverage_name, description=new_description,
+                                    price=new_price, stock=new_stock)
 
     # Act: Add beverage to database
     db_beverage = beverage_crud.create_beverage(beverage, db)
