@@ -120,10 +120,10 @@ integration_testing:
     - PYTHONPATH=. pytest -x --junitxml=report_integration_tests.xml --cov=app --cov-config=.coveragerc --cov-report=xml:integration_coverage.xml tests/integration/
   allow_failure: false
   artifacts:
-    path:
-      - integration_coverage.xml
     reports:
       junit: report_integration_tests.xml
+    paths:
+      - integration_coverage.xml
   only:
     - branches
     - merge_requests
