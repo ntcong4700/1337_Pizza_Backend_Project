@@ -5,9 +5,6 @@ from app.api.v1.endpoints.user.schemas import UserCreateSchema
 from app.database.connection import SessionLocal
 from app.database.models import User
 
-from tests.integration.api.v1.test_pizza_type import generate_random_name
-
-
 
 @pytest.fixture(scope='module')
 def db():
