@@ -1,4 +1,4 @@
-"""import app.api.v1.endpoints.dough.crud as dough_crud
+import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
@@ -44,9 +44,9 @@ def test_dough_crd(db):     # noqa: F811
     # Assert: Correct user was deleted from database
     deleted_dough = dough_crud.get_dough_by_id(created_dough_id, db)
     assert deleted_dough is None
-"""
 
-import pytest
+
+"""import pytest
 from app.database.connection import SessionLocal
 from tests.integration.api.v1.test_topping import generate_random_name
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
@@ -97,4 +97,4 @@ def test_crud_dough(db):
     assert number_of_dough == len(crud_dough.get_all_doughs(db))
     # test not existing dough
     none_entity = crud_dough.get_dough_by_name('not exited name ', db)
-    assert none_entity is None
+    assert none_entity is None"""

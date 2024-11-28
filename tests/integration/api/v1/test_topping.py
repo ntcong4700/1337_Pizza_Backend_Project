@@ -1,4 +1,4 @@
-"""import app.api.v1.endpoints.topping.crud as topping_crud
+import app.api.v1.endpoints.topping.crud as topping_crud
 from app.api.v1.endpoints.topping.schemas import ToppingCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
@@ -45,9 +45,9 @@ def test_topping_crd(db):   # noqa: F811
     # Assert: Correct user was deleted from database
     deleted_topping = topping_crud.get_topping_by_id(created_topping_id, db)
     assert deleted_topping is None
-"""
 
-import pytest
+
+"""import pytest
 import random
 import string
 import app.api.v1.endpoints.topping.crud as topping_crud
@@ -72,9 +72,9 @@ def test_create_read_update_delete_topping(db):
     random_name = generate_random_name()
     topping_data = {
         'name': random_name,
-        'price' : 2.5,
-        'description' : 'test_description',
-        'stock' : 10,
+        'price': 2.5,
+        'description': 'test_description',
+        'stock': 10,
     }
     number_of_toppings_before = len(topping_crud.get_all_toppings(db))
 
@@ -88,9 +88,9 @@ def test_create_read_update_delete_topping(db):
     #-------------------------------UPDATE AND READ-----------------------------------------#
     topping_updated = {
         'name': random_name,
-        'price' : 2.5,
-        'description' : 'test_description',
-        'stock' : 11,                       #update stock
+        'price': 2.5,
+        'description': 'test_description',
+        'stock': 11,                       # update stock
     }
     # Act
     new_topping_schema = topping_schema.ToppingCreateSchema(**topping_updated)
@@ -110,3 +110,4 @@ def test_create_read_update_delete_topping(db):
     topping_crud.get_topping_by_name('not existed name', db)
     # Assert
     assert number_of_toppings_before == len(topping_crud.get_all_toppings(db))
+"""

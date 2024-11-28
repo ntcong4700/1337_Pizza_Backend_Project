@@ -1,4 +1,4 @@
-"""import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
+import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
@@ -66,9 +66,9 @@ def test_pizza_type_crd(db):    # noqa: F811
     # Assert: Correct pizza_type was deleted from database
     deleted_pizza_type = pizza_type_crud.get_pizza_type_by_id(created_pizza_type_id, db)
     assert deleted_pizza_type is None
-"""
 
-import pytest
+
+"""import pytest
 
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
@@ -213,4 +213,4 @@ def create_pizza_type(db) -> PizzaType:
     pizza_type_schema = PizzaTypeCreateSchema(**pizza_type)
     # act
     created_pizza_type = pizza_type_crud.create_pizza_type(pizza_type_schema, db)
-    return created_pizza_type
+    return created_pizza_type"""

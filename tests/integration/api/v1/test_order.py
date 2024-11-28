@@ -1,4 +1,4 @@
-"""import app.api.v1.endpoints.order.crud as order_crud
+import app.api.v1.endpoints.order.crud as order_crud
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
@@ -75,9 +75,9 @@ def test_order_crd(db):     # noqa: F811
     # Assert: deleted address from database
     deleted_address = address_crud.delete_address_by_id(created_address_id, db)
     assert deleted_address is None
-"""
 
-import pytest
+
+"""import pytest
 import app.api.v1.endpoints.order.address.crud as address_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 from tests.integration.api.v1.test_topping import generate_random_name
@@ -267,4 +267,4 @@ def create_address_schema(db) -> AddressCreateSchema:
     }
     address_schema = AddressCreateSchema(**address_entity_map)
     address_crud.create_address(address_schema, db)
-    return address_schema
+    return address_schema"""

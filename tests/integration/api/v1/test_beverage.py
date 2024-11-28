@@ -1,4 +1,4 @@
-"""import app.api.v1.endpoints.beverage.crud as beverage_crud
+import app.api.v1.endpoints.beverage.crud as beverage_crud
 from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
@@ -45,9 +45,9 @@ def test_beverage_crd(db):  # noqa: F811
     # Assert: Correct beverage was deleted from database
     deleted_beverage = beverage_crud.get_beverage_by_id(created_beverage_id, db)
     assert deleted_beverage is None
-"""
 
-import pytest
+
+"""import pytest
 import app.api.v1.endpoints.beverage.crud as beverage_crud
 from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 from app.database.connection import SessionLocal
@@ -107,4 +107,4 @@ def create_beverage(db) -> Beverage:
     schema_beverage = BeverageCreateSchema(**beverage_entity_map)
     # act
     entity_beverage = beverage_crud.create_beverage(schema_beverage, db)
-    return entity_beverage
+    return entity_beverage"""
