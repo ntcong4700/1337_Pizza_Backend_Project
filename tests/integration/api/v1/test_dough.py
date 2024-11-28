@@ -1,10 +1,9 @@
-import app.api.v1.endpoints.dough.crud as dough_crud
+"""import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
 from tests.integration.api.v1.test_user import db   # noqa: F401
 
 from decimal import Decimal
-
 
 def test_dough_crd(db):     # noqa: F811
     new_dough_name = 'test_dough'
@@ -45,3 +44,57 @@ def test_dough_crd(db):     # noqa: F811
     # Assert: Correct user was deleted from database
     deleted_dough = dough_crud.get_dough_by_id(created_dough_id, db)
     assert deleted_dough is None
+"""
+
+import pytest
+from app.database.connection import SessionLocal
+from tests.integration.api.v1.test_topping import generate_random_name
+from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
+import app.api.v1.endpoints.dough.crud as crud_dough
+from decimal import Decimal
+
+
+@pytest.fixture()
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def test_crud_dough(db):
+    # arrange
+    name = generate_random_name()
+    dough_test = {
+        'name': name,
+        'price': Decimal(5.2),
+        'description': 'test',
+        'stock': 12,
+    }
+    dough_test_schema = DoughCreateSchema(**dough_test)
+    number_of_dough = len(crud_dough.get_all_doughs(db))
+    # act
+    created_dough_entity = crud_dough.create_dough(dough_test_schema, db)
+    # assert
+    assert number_of_dough + 1 == len(crud_dough.get_all_doughs(db))
+    # test update dough
+    # arrange
+    new_schema_dough = dough_test_schema
+    new_schema_dough.stock = 14
+    # act
+    new_entity_dough = crud_dough.update_dough(created_dough_entity, new_schema_dough, db)
+    # assert
+    assert new_entity_dough.stock == 14
+    # test read
+    entity_doug_by_name = crud_dough.get_dough_by_name(name, db)
+    # assert
+    assert entity_doug_by_name.name == name
+    # test delete
+    # act
+    crud_dough.delete_dough_by_id(created_dough_entity.id, db)
+    print(number_of_dough)
+    assert number_of_dough == len(crud_dough.get_all_doughs(db))
+    # test not existing dough
+    none_entity = crud_dough.get_dough_by_name('not exited name ', db)
+    assert none_entity is None

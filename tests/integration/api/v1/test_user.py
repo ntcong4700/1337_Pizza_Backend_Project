@@ -3,6 +3,10 @@ import pytest
 import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
 from app.database.connection import SessionLocal
+from app.database.models import User
+
+from tests.integration.api.v1.test_pizza_type import generate_random_name
+
 
 
 @pytest.fixture(scope='module')
@@ -46,3 +50,10 @@ def test_user_create_read_delete(db):
     # Assert: Correct user was deleted from database
     deleted_user = user_crud.get_user_by_id(created_user_id, db)
     assert deleted_user is None
+
+def create_user(db) -> User:
+    new_user_name = generate_random_name()
+    user = UserCreateSchema(username=new_user_name)
+    db_user = user_crud.create_user(user, db)
+    return db_user
+
