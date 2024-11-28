@@ -1,9 +1,20 @@
 import app.api.v1.endpoints.topping.crud as topping_crud
 from app.api.v1.endpoints.topping.schemas import ToppingCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
-
 from decimal import Decimal as Dc
+
+from app.database.connection import SessionLocal
+
+import pytest
+
+
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def test_topping_crd(db):   # noqa: F811

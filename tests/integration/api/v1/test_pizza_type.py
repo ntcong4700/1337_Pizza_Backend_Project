@@ -1,15 +1,25 @@
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
+import pytest
 
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
 from decimal import Decimal
 
+from app.database.connection import SessionLocal
 
-def test_pizza_type_crd(db):    # noqa: F811
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def test_pizza_type_crd(db):
     new_pizza_type_name = 'test_pizza_type'
     new_price = Decimal('5.2')
     new_description = 'test_description'

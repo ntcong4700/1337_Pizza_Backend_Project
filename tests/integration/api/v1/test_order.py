@@ -1,7 +1,7 @@
 import app.api.v1.endpoints.order.crud as order_crud
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
+import pytest
 
 import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
@@ -9,8 +9,18 @@ from app.api.v1.endpoints.user.schemas import UserCreateSchema
 import app.api.v1.endpoints.order.address.crud as address_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 
+from app.database.connection import SessionLocal
 
-def test_order_crd(db):     # noqa: F811
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def test_order_crd(db):
     number_of_orders_before = len(order_crud.get_all_orders(db))
 
     # Arrange: create user

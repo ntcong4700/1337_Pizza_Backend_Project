@@ -1,12 +1,22 @@
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
+import pytest
 
 from decimal import Decimal
 
+from app.database.connection import SessionLocal
 
-def test_dough_crd(db):     # noqa: F811
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def test_dough_crd(db):
     new_dough_name = 'test_dough'
     new_dough_price = Decimal('5.2')
     new_dough_description = 'test_dough_description'
