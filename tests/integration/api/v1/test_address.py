@@ -1,10 +1,20 @@
+import pytest
+
 import app.api.v1.endpoints.order.address.crud as address_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
+from app.database.connection import SessionLocal
+
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-def test_address_crd(db):   # noqa: F811
+def test_address_crd(db):
     new_street = 'test_street'
     new_post_code = 'test_postcode'
     new_house_number = 39

@@ -1,12 +1,22 @@
 import app.api.v1.endpoints.beverage.crud as beverage_crud
 from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 
-from tests.integration.api.v1.test_user import db   # noqa: F401
+import pytest
 
 from decimal import Decimal
 
+from app.database.connection import SessionLocal
 
-def test_beverage_crd(db):  # noqa: F811
+@pytest.fixture(scope='module')
+def db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def test_beverage_crd(db):
     new_beverage_name = 'test_beverage'
     new_price = Decimal('5.2')
     new_description = 'test_description'
