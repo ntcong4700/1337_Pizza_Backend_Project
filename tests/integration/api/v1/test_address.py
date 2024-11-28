@@ -5,6 +5,7 @@ from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 
 from app.database.connection import SessionLocal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()

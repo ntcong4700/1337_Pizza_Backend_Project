@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from app.database.connection import SessionLocal
 
+
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
