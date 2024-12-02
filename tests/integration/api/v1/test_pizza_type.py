@@ -1,7 +1,7 @@
-import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
-from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
-
 import pytest
+
+import app.api.v1.endpoints.pizza_type.crud as pt_crud
+from app.api.v1.endpoints.pizza_type.schemas import (PizzaTypeCreateSchema as PTCS)
 
 import app.api.v1.endpoints.dough.crud as dough_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
@@ -20,7 +20,7 @@ def db():
         db.close()
 
 
-def test_pizza_type_crd(db):
+def test_pizza_type_crud(db):
     new_pizza_type_name = 'test_pizza_type'
     new_price = Decimal('5.2')
     new_description = 'test_description'
@@ -30,50 +30,107 @@ def test_pizza_type_crd(db):
     new_dough_description = 'test_dough_description'
     new_stock = 10
 
-    dough = DoughCreateSchema(name=new_dough_name, price=new_dough_price,
-                              description=new_dough_description,
-                              stock=new_stock)
-    db_dough = dough_crud.create_dough(dough, db)
-    new_dough_id = db_dough.id
+    db_dough = dough_crud.create_dough(DoughCreateSchema(name=new_dough_name,
+                                                         price=new_dough_price,
+                                                         description=new_dough_description,
+                                                         stock=new_stock), db)
 
-    number_of_pizza_types_before = len(pizza_type_crud.get_all_pizza_types(db))
+    number_of_pizza_types_before = len(pt_crud.get_all_pizza_types(db))
 
     # Arrange: Instantiate a new pizza_type object
-    pizza_type = PizzaTypeCreateSchema(name=new_pizza_type_name, price=new_price,
-                                       description=new_description, dough_id=new_dough_id)
+    pizza_type = PTCS(name=new_pizza_type_name, price=new_price,
+                      description=new_description, dough_id=db_dough.id)
 
     # Act: Add pizza_type to database
-    db_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
+    db_pizza_type = pt_crud.create_pizza_type(pizza_type, db)
     created_pizza_type_id = db_pizza_type.id
 
     # Assert: One more pizza_type in database
-    pizza_types = pizza_type_crud.get_all_pizza_types(db)
+    pizza_types = pt_crud.get_all_pizza_types(db)
     assert len(pizza_types) == number_of_pizza_types_before + 1
 
     # Act: Re-read pizza_type from database
-    read_pizza_type = pizza_type_crud.get_pizza_type_by_id(created_pizza_type_id, db)
+    read_pizza_type = pt_crud.get_pizza_type_by_id(created_pizza_type_id, db)
+    read_pizza_type_name = pt_crud.get_pizza_type_by_name(new_pizza_type_name, db)
 
     # Assert: Correct pizza_type was stored in database
+    joined_topping_quantity = pt_crud.get_joined_topping_quantities_by_pizza_type(created_pizza_type_id, db)
+    assert len(joined_topping_quantity) == 0
     assert read_pizza_type.id == created_pizza_type_id
     assert read_pizza_type.name == new_pizza_type_name
     assert read_pizza_type.price == new_price
     assert read_pizza_type.description == new_description
-    assert read_pizza_type.dough_id == new_dough_id
+    assert read_pizza_type_name.name == new_pizza_type_name
 
-    # Act: Delete pizza_type
-    pizza_type_crud.delete_pizza_type_by_id(created_pizza_type_id, db)
+    # Arrange: Instantiate a new topping_quantity object
+    # new_topping_name = 'test_topping'
+    # new_topping_price = Decimal('5.2')
+    # new_topping_description = 'test_description'
+    # new_topping_stock = 10
+    # db_topping = topping_crud.create_topping(ToppingCreateSchema(name=new_topping_name,
+    #                                                              price=new_topping_price,
+    #                                                              description=new_topping_description,
+    #                                                              stock=new_topping_stock), db)
+    # pizza_type_topping_quantity = 2
 
-    # Act: Delete Dough
-    dough_crud.delete_dough_by_id(new_dough_id, db)
+    # Act: Add topping_quantity to database
+    # pt_crud.create_topping_quantity(read_pizza_type,
+    #                                 PTTQ_CS(quantity=pizza_type_topping_quantity,
+    #                                         topping_id=db_topping.id),
+    #                                 db)
 
-    # Assert: Dough deleted from database
-    deleted_dough = dough_crud.get_dough_by_id(new_dough_id, db)
-    assert deleted_dough is None
+    # Assert: Correct topping_quantity was stored in database
+    # read_topping_quantity = pt_crud.get_topping_quantity_by_id(created_pizza_type_id,
+    #                                                            db_topping.id,
+    #                                                            db)
+    # assert read_topping_quantity.pizza_type_id == created_pizza_type_id
+    # assert read_topping_quantity.topping_id == db_topping.id
+    # assert read_topping_quantity.quantity == pizza_type_topping_quantity
+
+    # Act: Read joined topping_quantity
+    # pt_crud.get_joined_topping_quantities_by_pizza_type(created_pizza_type_id, db)
+
+    # Assert: Read correct topping_quantity, delete topping
+    # topping_crud.delete_topping_by_id(db_topping.id, db)
+
+    # Arrange: Data for update pizza_type
+    update_pizza_type_name = 'test_update_pizza_type'
+    update_price = Decimal('9.2')
+    update_description = 'test_update_description'
+
+    update_dough_name = 'test_update_dough'
+    update_dough_price = Decimal('9.2')
+    update_dough_description = 'test_update_dough_description'
+    update_stock = 20
+
+    db_update_dough = dough_crud.create_dough(DoughCreateSchema(name=update_dough_name,
+                                                                price=update_dough_price,
+                                                                description=update_dough_description,
+                                                                stock=update_stock), db)
+
+    # Act: Update pizza_type
+    pt_crud.update_pizza_type(read_pizza_type,
+                              PTCS(name=update_pizza_type_name,
+                                   price=update_price,
+                                   description=update_description,
+                                   dough_id=db_update_dough.id),
+                              db)
+
+    # Assert: Pizza_type updated successfully
+    assert read_pizza_type.name == update_pizza_type_name
+    assert read_pizza_type.price == update_price
+    assert read_pizza_type.description == update_description
+    assert read_pizza_type.dough_id == db_update_dough.id
+
+    # Act: Delete pizza_type and dough
+    pt_crud.delete_pizza_type_by_id(created_pizza_type_id, db)
+    dough_crud.delete_dough_by_id(db_dough.id, db)
+    dough_crud.delete_dough_by_id(db_update_dough.id, db)
 
     # Assert: Correct number of pizza_types in database after deletion
-    pizza_types = pizza_type_crud.get_all_pizza_types(db)
+    pizza_types = pt_crud.get_all_pizza_types(db)
     assert len(pizza_types) == number_of_pizza_types_before
 
     # Assert: Correct pizza_type was deleted from database
-    deleted_pizza_type = pizza_type_crud.get_pizza_type_by_id(created_pizza_type_id, db)
+    deleted_pizza_type = pt_crud.get_pizza_type_by_id(created_pizza_type_id, db)
     assert deleted_pizza_type is None

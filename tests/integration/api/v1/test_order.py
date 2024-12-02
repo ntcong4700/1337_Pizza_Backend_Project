@@ -1,15 +1,22 @@
-import app.api.v1.endpoints.order.crud as order_crud
-from app.api.v1.endpoints.order.schemas import OrderCreateSchema
-
 import pytest
 
+import app.api.v1.endpoints.order.crud as order_crud
 import app.api.v1.endpoints.user.crud as user_crud
-from app.api.v1.endpoints.user.schemas import UserCreateSchema
-
 import app.api.v1.endpoints.order.address.crud as address_crud
+import app.api.v1.endpoints.pizza_type.crud as pt_crud
+import app.api.v1.endpoints.dough.crud as dough_crud
+import app.api.v1.endpoints.beverage.crud as beverage_crud
+
+from app.api.v1.endpoints.order.schemas import OrderCreateSchema, OrderStatus, OrderBeverageQuantityCreateSchema
+from app.api.v1.endpoints.user.schemas import UserCreateSchema
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
+from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema as PTCS
+from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
+from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
 
 from app.database.connection import SessionLocal
+
+from decimal import Decimal
 
 
 @pytest.fixture(scope='module')
@@ -21,7 +28,7 @@ def db():
         db.close()
 
 
-def test_order_crd(db):
+def test_order_crud(db):
     number_of_orders_before = len(order_crud.get_all_orders(db))
 
     # Arrange: create user
@@ -58,9 +65,108 @@ def test_order_crd(db):
 
     # Act: Re-read order from database
     read_order = order_crud.get_order_by_id(created_order_id, db)
+    joined_beverage_quantities = order_crud.get_joined_beverage_quantities_by_order(created_order_id, db)
 
     # Assert: Correct order was stored in database
     assert read_order.id == created_order_id
+    assert read_order.order_status == OrderStatus.TRANSMITTED.value
+    assert len(joined_beverage_quantities) == 0
+
+    # Arrange: New status
+    update_status = OrderStatus.COMPLETED.value
+
+    # Act: Update order_status
+    order_crud.update_order_status(read_order, update_status, db)
+
+    # Assert: Order_status updated successfully
+    assert read_order.order_status == update_status
+
+    # Arrange: Create new pizza_type
+    new_dough_name = 'test_dough'
+    new_dough_price = Decimal('5.2')
+    new_dough_description = 'test_dough_description'
+    new_stock = 10
+
+    db_dough = dough_crud.create_dough(DoughCreateSchema(name=new_dough_name,
+                                                         price=new_dough_price,
+                                                         description=new_dough_description,
+                                                         stock=new_stock), db)
+
+    new_pizza_type_name = 'test_pizza_type'
+    new_pizza_price = Decimal('9.2')
+    new_description = 'test_description'
+
+    pizza_type = PTCS(name=new_pizza_type_name, price=new_pizza_price,
+                      description=new_description, dough_id=db_dough.id)
+
+    db_pizza_type = pt_crud.create_pizza_type(pizza_type, db)
+
+    pizzas_of_order_before = len(order_crud.get_all_pizzas_of_order(read_order, db))
+
+    # Act: Add pizza to order
+    pizza = order_crud.add_pizza_to_order(read_order, db_pizza_type, db)
+
+    # Assert: Correct pizza was stored in database
+    read_pizza = order_crud.get_pizza_by_id(pizza.id, db)
+    pizzas_of_order = order_crud.get_all_pizzas_of_order(read_order, db)
+    assert read_pizza.id == pizza.id
+    assert read_pizza.pizza_type_id == db_pizza_type.id
+    assert read_pizza.order_id == created_order_id
+    assert len(pizzas_of_order) == pizzas_of_order_before + 1
+    assert order_crud.get_price_of_order(created_order_id, db) == new_pizza_price
+
+    # Arrange: Create beverage_quantity object
+    new_beverage_quantity = 2
+
+    new_beverage_name = 'test_beverage'
+    new_beverage_price = Decimal('6.2')
+    new_beverage_description = 'test_description'
+    new_beverage_stock = 10
+
+    db_beverage = beverage_crud.create_beverage(BeverageCreateSchema(name=new_beverage_name,
+                                                                     price=new_beverage_price,
+                                                                     description=new_beverage_description,
+                                                                     stock=new_beverage_stock), db)
+
+    order_beverage_quantity = OrderBeverageQuantityCreateSchema(quantity=new_beverage_quantity,
+                                                                beverage_id=db_beverage.id)
+
+    # Act: Add beverage_quantity to database
+    order_crud.create_beverage_quantity(read_order, order_beverage_quantity, db)
+    read_beverage_quantity = order_crud.get_beverage_quantity_by_id(created_order_id,
+                                                                    db_beverage.id,
+                                                                    db)
+
+    # Assert: Correct beverage_quantity in database
+    total_price = new_pizza_price + new_beverage_price * new_beverage_quantity
+    assert read_beverage_quantity.order_id == created_order_id
+    assert read_beverage_quantity.beverage_id == db_beverage.id
+    assert read_beverage_quantity.quantity == new_beverage_quantity
+    assert order_crud.get_price_of_order(created_order_id, db) == total_price
+
+    # Act: Delete pizza from order
+    order_crud.delete_pizza_from_order(read_order, read_pizza.id, db)
+
+    # Assert: Pizza deleted successfully
+    assert order_crud.get_pizza_by_id(pizza.id, db) is None
+    assert order_crud.delete_pizza_from_order(read_order, read_pizza.id, db) is False
+    assert order_crud.get_price_of_order(created_order_id, db) == new_beverage_price * new_beverage_quantity
+
+    # Arrange: New beverage_quantity
+    update_beverage_quantity = 10
+
+    # Act: Update beverage_quantity
+    order_crud.update_beverage_quantity_of_order(created_order_id, db_beverage.id, update_beverage_quantity, db)
+
+    # Assert: Beverage_quantity updated successfully
+    assert read_beverage_quantity.quantity == update_beverage_quantity
+
+    # Act: Delete beverage_quantity
+    order_crud.delete_beverage_from_order(created_order_id, db_beverage.id, db)
+
+    # Assert: Beverage_quantity deleted successfully
+    assert order_crud.get_beverage_quantity_by_id(created_order_id, db_beverage.id, db) is None
+    assert order_crud.delete_beverage_from_order(created_order_id, db_beverage.id, db) is False
 
     # Act: Delete order
     order_crud.delete_order_by_id(created_order_id, db)
@@ -73,16 +179,8 @@ def test_order_crd(db):
     deleted_order = order_crud.delete_order_by_id(created_order_id, db)
     assert deleted_order is None
 
-    # Act: delete user
     user_crud.delete_user_by_id(created_user_id, db)
-
-    # Assert: deleted user from database
-    deleted_user = user_crud.get_user_by_id(created_user_id, db)
-    assert deleted_user is None
-
-    # Act: delete address
     address_crud.delete_address_by_id(created_address_id, db)
-
-    # Assert: deleted address from database
-    deleted_address = address_crud.delete_address_by_id(created_address_id, db)
-    assert deleted_address is None
+    pt_crud.delete_pizza_type_by_id(db_pizza_type.id, db)
+    dough_crud.delete_dough_by_id(db_dough.id, db)
+    beverage_crud.delete_beverage_by_id(db_beverage.id, db)

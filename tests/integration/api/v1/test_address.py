@@ -51,6 +51,33 @@ def test_address_crd(db):
     assert read_address.first_name == new_first_name
     assert read_address.last_name == new_last_name
 
+    # Arrange: Data for update address
+    update_street = 'test_update_street'
+    update_post_code = 'test_update_postcode'
+    update_house_number = 30
+    update_country = 'test_update_country'
+    update_town = 'test_update_town'
+    update_first_name = 'test_update_first_name'
+    update_last_name = 'test_update_last_name'
+
+    # Act: Update address
+    address_crud.update_address(read_address,
+                                AddressCreateSchema(street=update_street, post_code=update_post_code,
+                                                    house_number=update_house_number,
+                                                    country=update_country,
+                                                    town=update_town, first_name=update_first_name,
+                                                    last_name=update_last_name),
+                                db)
+
+    # Assert: Address updated successfully
+    assert read_address.street == update_street
+    assert read_address.post_code == update_post_code
+    assert read_address.house_number == update_house_number
+    assert read_address.country == update_country
+    assert read_address.town == update_town
+    assert read_address.first_name == update_first_name
+    assert read_address.last_name == update_last_name
+
     # Act: Delete address
     address_crud.delete_address_by_id(created_address_id, db)
 
