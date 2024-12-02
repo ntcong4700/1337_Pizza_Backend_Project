@@ -46,15 +46,6 @@ variables:
   DEVELOPMENT_CONTAINER_TAG: "${CI_COMMIT_BRANCH}_${CI_COMMIT_SHORT_SHA}"
   RELEASE_CONTAINER_NAME: 'release-container'
   RELEASE_CONTAINER_TAG: "${CI_COMMIT_BRANCH}_${CI_COMMIT_SHORT_SHA}"
-  DATABASE_HOST: db-dev # Should be the same name as the 'alias' in the service section
-  DATABASE_PORT: 5432
-  DATABASE_USERNAME: postgres
-  DATABASE_PASSWORD: mysecretpassword
-  DATABASE_NAME: postgres
-  POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: mysecretpassword
-  POSTGRES_DB: postgres
-
 
 create_development_container_image:
   stage: commit
@@ -116,6 +107,15 @@ integration_testing:
   stage: commit
   needs:
     - create_development_container_image
+  variables:
+    DATABASE_HOST: db-dev # Should be the same name as the 'alias' in the service section
+    DATABASE_PORT: 5432
+    DATABASE_USERNAME: postgres
+    DATABASE_PASSWORD: mysecretpassword
+    DATABASE_NAME: postgres
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: mysecretpassword
+    POSTGRES_DB: postgres
   image:
     name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
     entrypoint: [ "" ]
