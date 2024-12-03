@@ -77,3 +77,12 @@ def get_joined_topping_quantities_by_pizza_type(
     entities = db.query(PizzaTypeToppingQuantity) \
         .filter(PizzaTypeToppingQuantity.pizza_type_id == pizza_type_id)
     return entities.all()
+
+
+def delete_topping_quantity_by_id(pizza_type_id: uuid.UUID,
+                                  topping_id: uuid.UUID,
+                                  db: Session):
+    entity = get_topping_quantity_by_id(pizza_type_id, topping_id, db)
+    if entity:
+        db.delete(entity)
+        db.commit()
