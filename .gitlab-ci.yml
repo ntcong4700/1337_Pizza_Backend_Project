@@ -285,3 +285,22 @@ migrate_database_in_production:
       - master
   except:
     - schedules
+
+
+service_testing:
+  stage: acceptance
+  image:
+    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
+    entrypoint: [""]
+  needs:
+    - migrate_database_in_staging
+  variables:
+    API_SERVER: renz-do2-blue.se-ws24.users.h-da.cloud
+    API_PORT: 30080
+  script:
+    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
+  allow_failure: false
+  only:
+    - main
+    - merge_requests
+    - branches
