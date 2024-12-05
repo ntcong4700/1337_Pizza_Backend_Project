@@ -4,8 +4,6 @@ import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
 from app.database.connection import SessionLocal
 
-from app.main import app
-
 
 @pytest.fixture(scope='module')
 def db():
@@ -14,11 +12,6 @@ def db():
         yield db
     finally:
         db.close()
-
-
-@pytest.fixture(scope='module')
-def test_app():
-    return app
 
 
 def test_user_create_read_update_delete(db):
