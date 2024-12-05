@@ -42,7 +42,7 @@ stages:
       headers:
         location: "http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/{dough_id}"
 
-  #Get wrong dough
+  #Get wrong Dough
   - name: Check for status 404 if we try to get an dough with a wrong id
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/00000000-0000-0000-0000-000000000000
@@ -50,7 +50,7 @@ stages:
     response:
       status_code: 404
 
-  #Get specific dough
+  #Get specific Dough
   - name: Get dough with id
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/{dough_id}
@@ -61,7 +61,7 @@ stages:
         <<: *dough
         id: "{dough_id}"
 
-  #Get all doughs
+  #Get all Doughs
   - name: Get a list of doughs
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs
@@ -124,7 +124,7 @@ stages:
     response:
       status_code: 404
 
-  #Delete wrong dough
+  #Delete wrong Dough
   - name: Check for status 404 when trying to delete a non existent dough
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/00000000-0000-0000-0000-000000000000
@@ -133,14 +133,14 @@ stages:
       status_code: 404
 
 #----------------------Delete Everything----------------------------
-  #Delete dough
+  #Delete Dough
   - name: Delete first created dough with id
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/{dough_id}
       method: DELETE
     response:
       status_code: 204
-  #Delete dough
+  #Delete Dough
   - name: Delete second created dough with id
     request:
       url: http://{tavern.env_vars.API_SERVER}:{tavern.env_vars.API_PORT}/v1/doughs/{italian_id}
