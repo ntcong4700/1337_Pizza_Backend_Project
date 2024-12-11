@@ -53,7 +53,7 @@ class PizzaTypeToppingQuantity(Base):
     pizza_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('pizza_type.id'), primary_key=True)
     pizza_type: Mapped['PizzaType'] = relationship(back_populates='toppings')
     topping_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('topping.id'), primary_key=True)
-    quantity: Mapped[uuid.UUID] = mapped_column(Integer, CheckConstraint('quantity > 0'), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, CheckConstraint('quantity > 0'), nullable=False)
     topping: Mapped['Topping'] = relationship()
 
     def __repr__(self):

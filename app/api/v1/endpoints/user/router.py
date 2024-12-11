@@ -47,7 +47,7 @@ def update_user(
         user_crud.update_user(user_found, changed_user, db)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
-        logging.error('User {} not found'.format(user_id))
+        logging.error('A problem occurred when trying to update user: User {} not found!'.format(user_id))
         raise HTTPException(status_code=404)
 
 
@@ -58,6 +58,7 @@ def get_user(user_id: uuid.UUID,
     user_found = user_crud.get_user_by_id(user_id, db)
 
     if not user_found:
+        logging.error('A problem occurred when trying to get user: User {} not found!'.format(user_id))
         raise HTTPException(status_code=404)
 
     return user_found
@@ -71,6 +72,7 @@ def delete_user(
     user_found = user_crud.get_user_by_id(user_id, db)
 
     if not user_found:
+        logging.error('A problem occurred when trying to delete user: User {} not found!'.format(user_id))
         raise HTTPException(status_code=404)
 
     user_crud.delete_user_by_id(user_id, db)

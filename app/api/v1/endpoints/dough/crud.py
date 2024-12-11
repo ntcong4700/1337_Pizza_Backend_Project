@@ -1,4 +1,5 @@
 import uuid
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ def create_dough(schema: DoughCreateSchema, db: Session):
     entity = Dough(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info('New Dough created: {}, stock: {}'.format(entity.name, entity.stock))
     return entity
 
 
@@ -33,11 +35,13 @@ def update_dough(dough: Dough, changed_dough: DoughCreateSchema, db: Session):
 
     db.commit()
     db.refresh(dough)
+    logging.info('Updated Dough: {}'.format(dough.name))
     return dough
 
 
 def delete_dough_by_id(dough_id: uuid.UUID, db: Session):
     entity = get_dough_by_id(dough_id, db)
     if entity:
+        logging.info('Deleted Dough: {}'.format(entity.name))
         db.delete(entity)
         db.commit()

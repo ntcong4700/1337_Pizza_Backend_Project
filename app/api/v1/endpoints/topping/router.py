@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -35,6 +36,8 @@ def create_topping(topping: ToppingCreateSchema,
 
     if topping_found:
         url = request.url_for('get_topping', topping_id=topping_found.id)
+        logging.warning('A problem occurred when trying to create topping: {} already exists!'
+                        .format(topping_found.name))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     new_topping = topping_crud.create_topping(topping, db)
@@ -60,11 +63,14 @@ def update_topping(
             topping_name_found = topping_crud.get_topping_by_name(changed_topping.name, db)
             if topping_name_found:
                 url = request.url_for('get_topping', topping_id=topping_name_found.id)
+                logging.warning('A problem occurred when trying to update topping: {} already exists with another id!'
+                                .format(topping_name_found.name))
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_topping = topping_crud.create_topping(changed_topping, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('A problem occurred when trying to update topping: Topping_id {} not found!'.format(topping_id))
         raise HTTPException(status_code=404)
 
     return updated_topping
@@ -78,6 +84,7 @@ def get_topping(topping_id: uuid.UUID,
     topping = topping_crud.get_topping_by_id(topping_id, db)
 
     if not topping:
+        logging.error('A problem occurred when trying to get topping: Topping_id {} not found!'.format(topping_id))
         raise HTTPException(status_code=404)
 
     return topping
@@ -88,6 +95,7 @@ def delete_topping(topping_id: uuid.UUID, db: Session = Depends(get_db)):
     topping = topping_crud.get_topping_by_id(topping_id, db)
 
     if not topping:
+        logging.error('A problem occurred when trying to delete topping: Topping_id {} not found!'.format(topping_id))
         raise HTTPException(status_code=404)
 
     topping_crud.delete_topping_by_id(topping_id, db)

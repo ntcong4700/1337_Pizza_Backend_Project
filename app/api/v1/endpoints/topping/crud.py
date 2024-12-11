@@ -1,4 +1,5 @@
 import uuid
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ def create_topping(schema: ToppingCreateSchema, db: Session):
     entity = Topping(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info('New Topping created: {}, stock: {}'.format(entity.name, entity.stock))
     return entity
 
 
@@ -41,11 +43,13 @@ def update_topping(topping: Topping, changed_topping: ToppingCreateSchema, db: S
 
     db.commit()
     db.refresh(topping)
+    logging.info('Updated Topping: {}'.format(topping.name))
     return topping
 
 
 def delete_topping_by_id(topping_id: uuid.UUID, db: Session):
     entity = get_topping_by_id(topping_id, db)
     if entity:
+        logging.info('Deleted Topping: {}'.format(entity.name))
         db.delete(entity)
         db.commit()
