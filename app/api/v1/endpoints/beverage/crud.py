@@ -1,4 +1,5 @@
 import uuid
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ def create_beverage(schema: BeverageCreateSchema, db: Session):
     entity = Beverage(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info('Created new beverage: {}, stock: {}'.format(entity.name, entity.stock))
     return entity
 
 
@@ -33,11 +35,13 @@ def update_beverage(beverage: Beverage, changed_beverage: BeverageCreateSchema, 
 
     db.commit()
     db.refresh(beverage)
+    logging.info('Updated beverage: {}'.format(beverage.name))
     return beverage
 
 
 def delete_beverage_by_id(beverage_id: uuid.UUID, db: Session):
     entity = get_beverage_by_id(beverage_id, db)
     if entity:
+        logging.info('Deleted beverage: {}'.format(entity.name))
         db.delete(entity)
         db.commit()

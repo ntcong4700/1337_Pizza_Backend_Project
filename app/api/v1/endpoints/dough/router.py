@@ -1,3 +1,4 @@
+import logging
 import uuid
 from typing import List
 
@@ -33,6 +34,7 @@ def create_dough(dough: DoughCreateSchema,
     dough_found = dough_crud.get_dough_by_name(dough.name, db)
     if dough_found:
         url = request.url_for('get_dough', dough_id=dough_found.id)
+        logging.warning('A problem occurred when trying to create dough: {} already exists!'.format(dough_found.name))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     new_dough = dough_crud.create_dough(dough, db)
@@ -58,11 +60,14 @@ def update_dough(
             dough_name_found = dough_crud.get_dough_by_name(changed_dough.name, db)
             if dough_name_found:
                 url = request.url_for('get_dough', dough_id=dough_name_found.id)
+                logging.warning('A problem occurred when trying to update dough: {} already exists with another id!'
+                                .format(dough_name_found.name))
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_dough = dough_crud.create_dough(changed_dough, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('A problem occurred when trying to update dough: Dough_id {} not found!'.format(dough_id))
         raise HTTPException(status_code=404)
 
     return updated_dough
@@ -75,6 +80,7 @@ def get_dough(dough_id: uuid.UUID,
     dough = dough_crud.get_dough_by_id(dough_id, db)
 
     if not dough:
+        logging.error('A problem occurred when trying to get dough: Dough_id {} not found!'.format(dough_id))
         raise HTTPException(status_code=404)
     return dough
 
@@ -84,6 +90,7 @@ def delete_dough(dough_id: uuid.UUID, db: Session = Depends(get_db)):
     dough = dough_crud.get_dough_by_id(dough_id, db)
 
     if not dough:
+        logging.error('A problem occurred when trying to delete dough: Dough_id {} not found!'.format(dough_id))
         raise HTTPException(status_code=404)
 
     dough_crud.delete_dough_by_id(dough_id, db)

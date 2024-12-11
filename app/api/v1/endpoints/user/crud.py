@@ -37,12 +37,14 @@ def update_user(user: User, changed_user: UserCreateSchema, db: Session):
 
     db.commit()
     db.refresh(user)
+    logging.info('User updated with new username: {}'.format(user.username))
     return user
 
 
 def delete_user_by_id(user_id: uuid.UUID, db: Session):
     entity = get_user_by_id(user_id, db)
     if entity:
+        logging.info('Deleted user: {}'.format(entity.username))
         db.delete(entity)
         db.commit()
 

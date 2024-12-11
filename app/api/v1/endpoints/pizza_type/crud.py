@@ -1,4 +1,5 @@
 import uuid
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ def create_pizza_type(schema: PizzaTypeCreateSchema, db: Session):
     entity = PizzaType(**schema.dict())
     db.add(entity)
     db.commit()
+    logging.info('New pizza created: {}'.format(entity.name))
     return entity
 
 
@@ -36,12 +38,14 @@ def update_pizza_type(pizza_type: PizzaType, changed_pizza_type: PizzaTypeCreate
 
     db.commit()
     db.refresh(pizza_type)
+    logging.info('Updated pizza: {}'.format(pizza_type.name))
     return pizza_type
 
 
 def delete_pizza_type_by_id(pizza_type_id: uuid.UUID, db: Session):
     entity = get_pizza_type_by_id(pizza_type_id, db)
     if entity:
+        logging.info('Deleted pizza: {}'.format(entity.name))
         db.delete(entity)
         db.commit()
 
@@ -55,6 +59,8 @@ def create_topping_quantity(
     pizza_type.toppings.append(entity)
     db.commit()
     db.refresh(pizza_type)
+    logging.info('Created topping {} for pizza {}'
+                 .format(schema.topping_id, pizza_type.name))
     return entity
 
 
@@ -84,5 +90,7 @@ def delete_topping_quantity_by_id(pizza_type_id: uuid.UUID,
                                   db: Session):
     entity = get_topping_quantity_by_id(pizza_type_id, topping_id, db)
     if entity:
+        logging.info('Deleted topping {} from pizza {}'
+                     .format(topping_id, pizza_type_id))
         db.delete(entity)
         db.commit()

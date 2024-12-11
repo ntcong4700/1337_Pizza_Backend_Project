@@ -1,3 +1,4 @@
+import logging
 import uuid
 from typing import List, Optional, TypeVar
 
@@ -41,6 +42,8 @@ def get_all_orders(
 def create_order(order: OrderCreateSchema, db: Session = Depends(get_db),
                  copy_order_id: Optional[uuid.UUID] = None):
     if user_crud.get_user_by_id(order.user_id, db) is None:
+        logging.error('A problem occurred when trying to create order:'
+                      'User_id {} not found!'.format(order.user_id))
         raise HTTPException(status_code=404)
 
     # Create Order
@@ -54,6 +57,8 @@ def create_order(order: OrderCreateSchema, db: Session = Depends(get_db),
     copy_order = order_crud.get_order_by_id(copy_order_id, db)
     if not copy_order:
         order_crud.delete_order_by_id(new_order.id, db)
+        logging.error('A problem occurred when trying to create order:'
+                      'Copy_order_id {} not found!'.format(copy_order_id))
         raise HTTPException(status_code=404)
 
     # Copy Pizzas
@@ -62,6 +67,8 @@ def create_order(order: OrderCreateSchema, db: Session = Depends(get_db),
         if not stock_ingredients_crud.ingredients_are_available(pizza_type):
             # Not enough Stock
             order_crud.delete_order_by_id(new_order.id, db)
+            logging.error('A problem occurred when trying to create order:'
+                          'Ingredients for pizza {} are not available!'.format(pizza_type.name))
             raise HTTPException(status_code=409, detail='Conflict')
 
         order_crud.add_pizza_to_order(new_order, pizza_type, db)
@@ -75,6 +82,9 @@ def create_order(order: OrderCreateSchema, db: Session = Depends(get_db),
                                                             -beverage_quantity.quantity, db):
             # Not enough Stock
             order_crud.delete_order_by_id(new_order.id, db)
+            beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
+            logging.error('A problem occurred when trying to create order:'
+                          'Not enough stock of beverage {}'.format(beverage.name))
             raise HTTPException(status_code=409, detail='Conflict')
 
         order_crud.create_beverage_quantity(new_order, schema, db)
@@ -88,6 +98,8 @@ def get_order(
         db: Session = Depends(get_db)):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to get order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     return order
@@ -100,6 +112,8 @@ def delete_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to delete order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     ordered_pizzas = order.pizzas
@@ -122,12 +136,19 @@ def add_pizza_to_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to add pizza to order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     pizza_type = pizza_type_crud.get_pizza_type_by_id(schema.pizza_type_id, db)
     if not pizza_type:
+        logging.error('A problem occurred when trying to add pizza to order {}:'
+                      'Pizza_type_id {} not found!'.format(order_id, schema.pizza_type_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
     if not stock_ingredients_crud.ingredients_are_available(pizza_type):
+        logging.error('A problem occurred when trying to add pizza to order {}:'
+                      'Not enough stock of ingredients for pizza {}'
+                      .format(order_id, pizza_type.name))
         return Response(status_code=status.HTTP_409_CONFLICT)
     stock_ingredients_crud.reduce_stock_of_ingredients(pizza_type, db)
     pizza = order_crud.add_pizza_to_order(order, pizza_type, db)
@@ -141,6 +162,8 @@ def get_pizzas_from_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to get pizzas from order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     pizzas = order_crud.get_all_pizzas_of_order(order, db)
@@ -155,15 +178,21 @@ def delete_pizza_from_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to delete pizzas from order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     pizza_entity = order_crud.get_pizza_by_id(pizza.id, db)
     if not pizza_entity:
+        logging.error('A problem occurred when trying to delete pizzas from order:'
+                      'Pizza_id {} not found!'.format(pizza.id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     stock_ingredients_crud.increase_stock_of_ingredients(pizza_entity.pizza_type, db)
 
     if not order_crud.delete_pizza_from_order(order, pizza.id, db):
+        logging.error('A problem occurred when trying to delete pizzas from order:'
+                      'Pizza_id {} not found in order {}!'.format(pizza.id, order.id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     return Response(status_code=status.HTTP_200_OK)
@@ -192,6 +221,8 @@ def get_order_beverages(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to get beverages of order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     order = order_crud.get_order_by_id(order_id, db)
@@ -217,22 +248,35 @@ def create_order_beverage(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to create beverages of order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     # Check if new Quantity is valid
     if beverage_quantity.quantity <= 0:
+        logging.error('A problem occurred when trying to create beverages of order:'
+                      'New beverage quantity {} is invalid!'.format(beverage_quantity.quantity))
         raise HTTPException(status_code=422)
 
     beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
     if not beverage:
+        logging.error('A problem occurred when trying to create beverages of order:'
+                      'Beverage_id {} not found!'.format(beverage_quantity.beverage_id))
         raise HTTPException(status_code=404)
 
     beverage_quantity_found = order_crud.get_beverage_quantity_by_id(order_id, beverage_quantity.beverage_id, db)
     if beverage_quantity_found:
         url = request.url_for('get_order_beverages', order_id=beverage_quantity_found.order_id)
+        logging.warning('When trying to create beverages of order:'
+                        'Beverage {} was already added to order {}'
+                        .format(beverage_quantity_found.beverage.name, order_id))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
     # Change Stock of Beverage if enough is available
     if not stock_beverage_crud.beverage_is_available(beverage_quantity.beverage_id, beverage_quantity.quantity, db):
+        beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
+        logging.error('A problem occurred when trying to create beverages of order:'
+                      'Not enough stock of beverage {}'
+                      .format(beverage.name))
         raise HTTPException(status_code=409, detail='Conflict')
     stock_beverage_crud.change_stock_of_beverage(beverage_quantity.beverage_id, -beverage_quantity.quantity, db)
     new_beverage_quantity = order_crud.create_beverage_quantity(order, beverage_quantity, db)
@@ -251,20 +295,28 @@ def update_beverage_of_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to update beverages of order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     # Check if new Quantity is valid
     if beverage_quantity.quantity <= 0:
+        logging.error('A problem occurred when trying to update beverages of order:'
+                      'New quantity {} is invalid!'.format(beverage_quantity.quantity))
         return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
 
     beverage_id = beverage_quantity.beverage_id
     order_beverage_quantity = order_crud.get_beverage_quantity_by_id(order_id, beverage_id, db)
     if not order_beverage_quantity:
+        logging.error('A problem occurred when trying to update beverages of order:'
+                      'Beverage_id {} not found in order {}!'.format(beverage_id, order_id))
         raise HTTPException(status_code=404)
     new_quantity = beverage_quantity.quantity
     old_quantity = order_beverage_quantity.quantity
     # Change Stock if enough is available: change Amount is Previous - New
     if not stock_beverage_crud.change_stock_of_beverage(beverage_id, old_quantity - new_quantity, db):
+        logging.error('A problem occurred when trying to update beverages of order:'
+                      'Not enough stock of beverage {}' .format(beverage_id))
         raise HTTPException(status_code=409, detail='Conflict')
     # Update
     new_order_beverage_quantity = order_crud.update_beverage_quantity_of_order(
@@ -273,6 +325,9 @@ def update_beverage_of_order(
     if new_order_beverage_quantity:
         return new_order_beverage_quantity
     else:
+        logging.error('A problem occurred when trying to update beverages of order:'
+                      'Beverage_id {} not found in order {}!'
+                      .format(beverage_id, order_id))
         raise HTTPException(status_code=404)
 
 
@@ -286,10 +341,14 @@ def delete_beverage_from_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to delete beverages from order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     order_beverage = order_crud.get_beverage_quantity_by_id(order_id, beverage_id, db)
     if not order_beverage:
+        logging.error('A problem occurred when trying to delete beverages of order:'
+                      'Beverage_id {} not found!'.format(beverage_id))
         raise HTTPException(status_code=404)
     # Increase Stock by the quantity of the deleted order
     order_quantity = order_beverage.quantity
@@ -311,6 +370,8 @@ def get_price_of_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to get price of order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     price = order_crud.get_price_of_order(order_id, db)
@@ -331,6 +392,8 @@ def get_user_of_order(
 ):
     order = order_crud.get_order_by_id(order_id, db)
     if not order:
+        logging.error('A problem occurred when trying to get user of order:'
+                      'Order_id {} not found!'.format(order_id))
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     order = order_crud.get_order_by_id(order_id, db)

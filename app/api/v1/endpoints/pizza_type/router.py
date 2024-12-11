@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List, TypeVar
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -42,10 +43,14 @@ def create_pizza_type(
 
     if pizza_type_found:
         url = request.url_for('get_pizza_type', pizza_type_id=pizza_type_found.id)
+        logging.warning('When trying to create pizza: {} already exists!'
+                        .format(pizza_type.name))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     dough = dough_crud.get_dough_by_id(pizza_type.dough_id, db)
     if not dough:
+        logging.error('A problem occurred when trying to create pizza: Dough_id {} not found!'
+                      .format(pizza_type.dough_id))
         raise HTTPException(status_code=404)
 
     new_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
@@ -72,11 +77,16 @@ def update_pizza_type(
             pizza_type_name_found = pizza_type_crud.get_pizza_type_by_name(changed_pizza_type.name, db)
             if pizza_type_name_found:
                 url = request.url_for('get_pizza_type', pizza_type_id=pizza_type_name_found.id)
+                logging.warning('When trying to update pizza_type:'
+                                '{} already exists with another id!'
+                                .format(pizza_type_name_found.name))
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_pizza_type = pizza_type_crud.create_pizza_type(changed_pizza_type, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('A problem occurred when trying to update pizza_type: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     return updated_pizza_type
@@ -90,6 +100,8 @@ def get_pizza_type(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
+        logging.error('A problem occurred when trying to get pizza: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     return pizza_type
@@ -102,6 +114,8 @@ def delete_pizza_type(pizza_type_id: uuid.UUID,
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
+        logging.error('A problem occurred when trying to delete pizza_type: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     pizza_type_crud.delete_pizza_type_by_id(pizza_type_id, db)
@@ -133,6 +147,8 @@ def get_pizza_type_toppings(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
+        logging.error('A problem occurred when trying to get topping from pizza_type: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     toppings = pizza_type.toppings
@@ -157,14 +173,21 @@ def create_pizza_type_topping(
 ):
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
     if not pizza_type:
+        logging.error('A problem occurred when trying to create topping for pizza: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     if not topping_crud.get_topping_by_id(topping_quantity.topping_id, db):
+        logging.error('A problem occurred when trying to create topping for pizza: Topping_id {} not found!'
+                      .format(topping_quantity.topping_id))
         raise HTTPException(status_code=404)
 
     topping_quantity_found = pizza_type_crud.get_topping_quantity_by_id(pizza_type_id, topping_quantity.topping_id, db)
     if topping_quantity_found:
         url = request.url_for('get_pizza_type_toppings', pizza_type_id=topping_quantity_found.pizza_type_id)
+        logging.warning('When create topping for pizza:'
+                        'Topping {} was already added to Pizza {}!'
+                        .format(topping_quantity.topping_id, pizza_type.name))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     new_topping_quantity = pizza_type_crud.create_topping_quantity(pizza_type, topping_quantity, db)
@@ -184,6 +207,8 @@ def get_pizza_type_dough(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
+        logging.error('A problem occurred when trying to get dough of pizza: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
         raise HTTPException(status_code=404)
 
     dough = pizza_type.dough

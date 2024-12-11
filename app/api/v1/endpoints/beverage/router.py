@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -35,6 +36,7 @@ def create_beverage(beverage: BeverageCreateSchema,
 
     if beverage_found:
         url = request.url_for('get_beverage', beverage_id=beverage_found.id)
+        logging.warning('A problem occurred when trying to create beverage: {} already exists!'.format(beverage.name))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
     new_beverage = beverage_crud.create_beverage(beverage, db)
@@ -59,11 +61,15 @@ def update_beverage(
             beverage_name_found = beverage_crud.get_beverage_by_name(changed_beverage.name, db)
             if beverage_name_found:
                 url = request.url_for('get_beverage', beverage_id=beverage_name_found.id)
+                logging.warning('A problem occurred when trying to update beverage: {} already exists with another id!'
+                                .format(beverage_name_found.name))
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
             else:
                 updated_beverage = beverage_crud.create_beverage(changed_beverage, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('A problem occurred when trying to update beverage: Beverage_id {} not found!'
+                      .format(beverage_id))
         raise HTTPException(status_code=404)
 
     return updated_beverage
@@ -77,6 +83,7 @@ def get_beverage(
     beverage = beverage_crud.get_beverage_by_id(beverage_id, db)
 
     if not beverage:
+        logging.error('A problem occurred when trying to get beverage: Beverage_id {} not found!'.format(beverage_id))
         raise HTTPException(status_code=404)
 
     return beverage
@@ -89,6 +96,8 @@ def delete_beverage(
     beverage = beverage_crud.get_beverage_by_id(beverage_id, db)
 
     if not beverage:
+        logging.error('A problem occurred when trying to delete beverage: Beverage_id {} not found!'
+                      .format(beverage_id))
         raise HTTPException(status_code=404)
 
     beverage_crud.delete_beverage_by_id(beverage_id, db)
