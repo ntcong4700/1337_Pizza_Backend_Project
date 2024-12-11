@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from sqlalchemy.orm import Session
@@ -28,4 +29,5 @@ def change_stock_of_beverage(beverage_id: uuid.UUID, change_amount: int, db: Ses
         db.refresh(beverage)
         return True
 
+    logging.error('Cannot change stock of beverage: Beverage not found or change amount is too much!')
     return False
