@@ -42,7 +42,7 @@ def delete_order_by_id(order_id: uuid.UUID, db: Session):
     if entity:
         db.delete(entity)
         db.commit()
-    logging.info('Deleted order {}'.format(order_id))
+        logging.info('Deleted order {}'.format(order_id))
 
 
 def update_order_status(order: Order, changed_order: OrderStatus, db: Session):
@@ -61,6 +61,7 @@ def create_pizza(pizza_type: PizzaType,
         entity.pizza_type_id = pizza_type.id
     db.add(entity)
     db.commit()
+    logging.info('Created pizza {}'.format(pizza_type.name))
     return entity
 
 
@@ -81,14 +82,13 @@ def get_pizza_by_id(pizza_id: uuid.UUID, db):
 
 def get_all_pizzas_of_order(order: Order, db: Session):
     pizza_types = db.query(Pizza.id, PizzaType.name, PizzaType.price, PizzaType.description, PizzaType.dough_id) \
-        .join(Pizza.pizza_type) \
-        .filter(Pizza.order_id == order.id)
+        .join(Pizza.pizza_type).filter(Pizza.order_id == order.id)
 
-    returnlist: List[JoinedPizzaPizzaTypeSchema] = []
+    return_list: List[JoinedPizzaPizzaTypeSchema] = []
     for pizza_type in pizza_types.all():
-        returnlist.append(pizza_type)
+        return_list.append(pizza_type)
 
-    return returnlist
+    return return_list
 
 
 def delete_pizza_from_order(order: Order, pizza_id: uuid.UUID, db: Session):
@@ -160,7 +160,7 @@ def delete_beverage_from_order(order_id: uuid.UUID, beverage_id: uuid.UUID, db: 
                      .format(beverage_id, order_id))
         return True
     else:
-        logging.error('A problem occurred when trying to delete beverages of order:'
+        logging.error('A problem occurred when trying to delete beverages of order: '
                       'Beverage_id {} not found in order {}!'.format(beverage_id, order_id))
         return False
 

@@ -13,7 +13,7 @@ def create_pizza_type(schema: PizzaTypeCreateSchema, db: Session):
     entity = PizzaType(**schema.dict())
     db.add(entity)
     db.commit()
-    logging.info('New pizza created: {}'.format(entity.name))
+    logging.info('New pizza_type created: {}'.format(entity.name))
     return entity
 
 
@@ -38,14 +38,14 @@ def update_pizza_type(pizza_type: PizzaType, changed_pizza_type: PizzaTypeCreate
 
     db.commit()
     db.refresh(pizza_type)
-    logging.info('Updated pizza: {}'.format(pizza_type.name))
+    logging.info('Updated pizza_type: {}'.format(pizza_type.name))
     return pizza_type
 
 
 def delete_pizza_type_by_id(pizza_type_id: uuid.UUID, db: Session):
     entity = get_pizza_type_by_id(pizza_type_id, db)
     if entity:
-        logging.info('Deleted pizza: {}'.format(entity.name))
+        logging.info('Deleted pizza_type: {}'.format(entity.name))
         db.delete(entity)
         db.commit()
 
