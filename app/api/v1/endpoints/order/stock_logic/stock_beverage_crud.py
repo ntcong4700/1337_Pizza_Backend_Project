@@ -15,6 +15,7 @@ def beverage_is_available(beverage_id: uuid.UUID, amount: int, db: Session):
         # If there is enough stock return true. Stock CAN be zero
         return beverage.stock >= amount
     else:
+        logging.error('Beverage_id {} not found!'.format(beverage_id))
         return False
 
 
@@ -29,5 +30,11 @@ def change_stock_of_beverage(beverage_id: uuid.UUID, change_amount: int, db: Ses
         db.refresh(beverage)
         return True
 
-    logging.error('Cannot change stock of beverage: Beverage not found or change amount is too much!')
+    logging.error('Can not change stock of beverage:')
+    if not beverage:
+        logging.error('Beverage {} not found!'.format(beverage_id))
+    else:
+        logging.error('Change amount is too much!\n'
+                      'Current stock: {}, need: {}.'
+                      .format(beverage.stock, change_amount))
     return False
