@@ -82,9 +82,7 @@ def create_order(order: OrderCreateSchema, db: Session = Depends(get_db),
                                                             -beverage_quantity.quantity, db):
             # Not enough Stock
             order_crud.delete_order_by_id(new_order.id, db)
-            beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
-            logging.error('A problem occurred when trying to create order: '
-                          'Not enough stock of beverage {}'.format(beverage.name))
+            logging.error('A problem occurred when trying to create order:')
             raise HTTPException(status_code=409, detail='Conflict')
 
         order_crud.create_beverage_quantity(new_order, schema, db)
@@ -271,12 +269,10 @@ def create_order_beverage(
                         'Beverage {} was already added to order {}'
                         .format(beverage_quantity_found.beverage.name, order_id))
         return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
-    # Change Stock of Beverage if enough is available
+    # Change Stock of Beverage if beverage is available
     if not stock_beverage_crud.beverage_is_available(beverage_quantity.beverage_id, beverage_quantity.quantity, db):
-        beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
-        logging.error('A problem occurred when trying to create beverages of order: '
-                      'Not enough stock of beverage {}'
-                      .format(beverage.name))
+        logging.error('A problem occurred when trying to create beverages of order:\n'
+                      'Beverage is not available')
         raise HTTPException(status_code=409, detail='Conflict')
     stock_beverage_crud.change_stock_of_beverage(beverage_quantity.beverage_id, -beverage_quantity.quantity, db)
     new_beverage_quantity = order_crud.create_beverage_quantity(order, beverage_quantity, db)
@@ -315,8 +311,7 @@ def update_beverage_of_order(
     old_quantity = order_beverage_quantity.quantity
     # Change Stock if enough is available: change Amount is Previous - New
     if not stock_beverage_crud.change_stock_of_beverage(beverage_id, old_quantity - new_quantity, db):
-        logging.error('A problem occurred when trying to update beverages of order: '
-                      'Not enough stock of beverage {}' .format(beverage_id))
+        logging.error('A problem occurred when trying to update beverages of order:')
         raise HTTPException(status_code=409, detail='Conflict')
     # Update
     new_order_beverage_quantity = order_crud.update_beverage_quantity_of_order(
