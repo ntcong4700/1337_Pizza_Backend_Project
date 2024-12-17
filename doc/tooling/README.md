@@ -65,10 +65,12 @@ If you like it convenient: Add a button for flake8 to your toolbar!
 # GrayLog
 
 - What is the purpose of GrayLog?
+	helps organizations collect, index, and analyze large volumes of log data from various sources 	in real time.
 
 - What logging levels are available?
+	Fatal, Error, Warn, Info, Debug, Trace
 
-- What is the default logging level?
+- What is the default logging level?	Fatal
 
 - Give 3-4 examples for logging commands in Python:
   ```python
