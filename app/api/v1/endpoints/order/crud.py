@@ -37,6 +37,11 @@ def get_all_orders(db: Session):
     return entities
 
 
+def get_orders_by_status(status: OrderStatus, db: Session):
+    entities = db.query(Order).filter(Order.order_status == status).all()
+    return entities
+
+
 def delete_order_by_id(order_id: uuid.UUID, db: Session):
     entity = get_order_by_id(order_id, db)
     if entity:
@@ -50,7 +55,7 @@ def update_order_status(order: Order, changed_order: OrderStatus, db: Session):
 
     db.commit()
     db.refresh(order)
-    logging.info('Updated order status with new status: {}'.format(order.order_status))
+    logging.info('Updated order {} with new status: {}'.format(order.id, order.order_status))
     return order
 
 

@@ -3,6 +3,7 @@ import pytest
 import app.api.v1.endpoints.pizza_type.crud as pt_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
+import app.api.v1.endpoints.order.stock_logic.stock_ingredients_crud as stock_ingredients_crud
 
 from app.api.v1.endpoints.pizza_type.schemas import (PizzaTypeCreateSchema as PTCS,
                                                      PizzaTypeToppingQuantityCreateSchema as PTTQCS)
@@ -31,12 +32,12 @@ def test_pizza_type_crud(db):
     new_dough_name = 'test_dough'
     new_dough_price = Decimal('5.2')
     new_dough_description = 'test_dough_description'
-    new_stock = 10
+    new_dough_stock = 0
 
     db_dough = dough_crud.create_dough(DoughCreateSchema(name=new_dough_name,
                                                          price=new_dough_price,
                                                          description=new_dough_description,
-                                                         stock=new_stock), db)
+                                                         stock=new_dough_stock), db)
 
     number_of_pizza_types_before = len(pt_crud.get_all_pizza_types(db))
 
@@ -64,17 +65,19 @@ def test_pizza_type_crud(db):
     assert read_pizza_type.price == new_price
     assert read_pizza_type.description == new_description
     assert read_pizza_type_name.name == new_pizza_type_name
+    assert stock_ingredients_crud.ingredients_are_available(read_pizza_type) is False
 
     # Arrange: Instantiate a new topping_quantity object
     new_topping_name = 'test_topping'
     new_topping_price = Decimal('5.2')
     new_topping_description = 'test_description'
-    new_topping_stock = 10
+    new_topping_stock = 0
     db_topping = topping_crud.create_topping(ToppingCreateSchema(name=new_topping_name,
                                                                  price=new_topping_price,
                                                                  description=new_topping_description,
                                                                  stock=new_topping_stock), db)
     pizza_type_topping_quantity = 2
+    stock_ingredients_crud.increase_stock_of_ingredients(read_pizza_type, db)
 
     # Act: Add topping_quantity to database
     pt_crud.create_topping_quantity(read_pizza_type,
@@ -89,6 +92,23 @@ def test_pizza_type_crud(db):
     assert read_topping_quantity.pizza_type_id == created_pizza_type_id
     assert read_topping_quantity.topping_id == db_topping.id
     assert read_topping_quantity.quantity == pizza_type_topping_quantity
+    assert stock_ingredients_crud.ingredients_are_available(read_pizza_type) is False
+
+    # Arrange: Get stock of ingredients
+    dough_stock_before = read_pizza_type.dough.stock
+
+    # Act: Increase stock of ingredients
+    stock_ingredients_crud.increase_stock_of_ingredients(read_pizza_type, db)
+
+    # Assert: Correct stock was stored in database
+    assert read_pizza_type.dough.stock == dough_stock_before + 1
+    assert stock_ingredients_crud.ingredients_are_available(read_pizza_type) is True
+
+    # Act: Reduce stock of ingredients
+    stock_ingredients_crud.reduce_stock_of_ingredients(read_pizza_type, db)
+
+    # Assert: Correct stock was stored in database
+    assert read_pizza_type.dough.stock == dough_stock_before
 
     # Act: Delete topping_quantity
     pt_crud.delete_topping_quantity_by_id(created_pizza_type_id, db_topping.id, db)
