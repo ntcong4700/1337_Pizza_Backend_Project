@@ -136,24 +136,6 @@ integration_testing:
     - merge_requests
     - main
 
-service_testing:
-  stage: acceptance
-  image:
-    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
-    entrypoint: [""]
-  needs:
-    - deploy_application_to_staging
-  variables:
-    API_SERVER: renz-do2-blue.se-ws24.users.h-da.cloud # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
-    API_PORT: 30080  # insert port of your API website
-  script:
-    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
-  allow_failure: false
-  only:
-    - main
-    - merge_request
-    - branches
-
 create_release_candidate:
   stage: acceptance
   extends:
@@ -197,6 +179,24 @@ deploy_application_to_staging:
   when: manual
   except:
     - schedules
+
+service_testing:
+  stage: acceptance
+  image:
+    name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
+    entrypoint: [""]
+  needs:
+    - deploy_application_to_staging
+  variables:
+    API_SERVER: renz-do2-blue.se-ws24.users.h-da.cloud # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
+    API_PORT: 30080  # insert port of your API website
+  script:
+    - PYTHONPATH=. pytest --verbose --color=yes --junitxml=report_service_tests.xml tests/service/
+  allow_failure: false
+  only:
+    - main
+    - merge_request
+    - branches
 
 smoke_testing_staging:
   stage: acceptance
