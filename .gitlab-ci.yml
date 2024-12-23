@@ -142,7 +142,7 @@ service_testing:
     name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
     entrypoint: [""]
   needs:
-    - create_development_container_image
+    - deploy_application_to_staging
   variables:
     API_SERVER: renz-do2-blue.se-ws24.users.h-da.cloud # insert link to your API website e.g. hahn-fr2-gray.se-ws23.users.h-da.cloud
     API_PORT: 30080  # insert port of your API website
