@@ -196,7 +196,6 @@ service_testing:
   only:
     - main
     - merge_request
-    - branches
 
 smoke_testing_staging:
   stage: acceptance
