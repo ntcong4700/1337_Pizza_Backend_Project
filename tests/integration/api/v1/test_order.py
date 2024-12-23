@@ -81,11 +81,17 @@ def test_order_crud(db):
     # Assert: Order_status updated successfully
     assert read_order.order_status == update_status
 
+    # Act: Get orders by status
+    updated_status_orders = order_crud.get_orders_by_status(OrderStatus(update_status), db)
+
+    # Assert: Correct Orders-list
+    assert len(updated_status_orders) == 1
+
     # Arrange: Create new pizza_type
     new_dough_name = 'test_dough'
     new_dough_price = Decimal('5.2')
     new_dough_description = 'test_dough_description'
-    new_stock = 10
+    new_stock = 1
 
     db_dough = dough_crud.create_dough(DoughCreateSchema(name=new_dough_name,
                                                          price=new_dough_price,

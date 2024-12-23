@@ -28,7 +28,6 @@ def test_beverage_crud(db):
     number_of_beverages_before = len(beverage_crud.get_all_beverages(db))
 
     test_stock_amount = 15
-    change_stock_amount = 10
 
     # Arrange: Instantiate a new beverage object
     beverage = BeverageCreateSchema(name=new_beverage_name, description=new_description,
@@ -73,10 +72,12 @@ def test_beverage_crud(db):
     assert stock.beverage_is_available(created_beverage_id, test_stock_amount, db) is True
 
     # Act: Change beverage_stock
-    change_stock = stock.change_stock_of_beverage(created_beverage_id, change_stock_amount, db)
+    change_stock_succeed = stock.change_stock_of_beverage(created_beverage_id, -1, db)
+    change_stock_failed = stock.change_stock_of_beverage(created_beverage_id, -(db_beverage.stock + 1), db)
 
     # Assert: Stock changed successfully
-    assert change_stock is True
+    assert change_stock_succeed is True
+    assert change_stock_failed is False
 
     # Act: Delete beverage
     beverage_crud.delete_beverage_by_id(created_beverage_id, db)
@@ -89,4 +90,4 @@ def test_beverage_crud(db):
     deleted_beverage = beverage_crud.get_beverage_by_id(created_beverage_id, db)
     assert deleted_beverage is None
     assert stock.beverage_is_available(created_beverage_id, test_stock_amount, db) is False
-    assert stock.change_stock_of_beverage(created_beverage_id, change_stock_amount, db) is False
+    assert stock.change_stock_of_beverage(created_beverage_id, -1, db) is False

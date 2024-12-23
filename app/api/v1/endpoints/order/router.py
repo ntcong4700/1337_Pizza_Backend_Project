@@ -15,7 +15,7 @@ import app.api.v1.endpoints.user.crud as user_crud
 from app.api.v1.endpoints.order.schemas \
     import OrderSchema, PizzaCreateSchema, JoinedPizzaPizzaTypeSchema, \
     PizzaWithoutPizzaTypeSchema, OrderBeverageQuantityCreateSchema, JoinedOrderBeverageQuantitySchema, \
-    OrderPriceSchema, OrderBeverageQuantityBaseSchema, OrderCreateSchema
+    OrderPriceSchema, OrderBeverageQuantityBaseSchema, OrderCreateSchema, OrderStatus
 from app.api.v1.endpoints.user.schemas import UserSchema
 from app.database.connection import SessionLocal
 
@@ -35,6 +35,22 @@ def get_all_orders(
         db: Session = Depends(get_db),
 ):
     orders = order_crud.get_all_orders(db)
+    return orders
+
+
+@router.get('/order_status', response_model=List[OrderSchema], tags=['order'])
+def get_order_by_status(
+        filter_status: str,
+        db: Session = Depends(get_db),
+):
+    valid_status = ['TRANSMITTED', 'PREPARING', 'IN_DELIVERY', 'COMPLETED']
+    if filter_status.upper() not in valid_status:
+        logging.error('A problem occurred when trying to get order by status: '
+                      'Status: {} is invalid!'.format(filter_status))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+    orders = order_crud.get_orders_by_status(OrderStatus(filter_status.upper()), db)
+
     return orders
 
 
@@ -396,3 +412,26 @@ def get_user_of_order(
         raise HTTPException(status_code=404)
     user = order.user
     return user
+
+
+@router.put('/{order_id}', response_model=OrderSchema, tags=['order'])
+def update_order_status(
+        order_id: uuid.UUID,
+        order_status: str,
+        db: Session = Depends(get_db),
+):
+    order = order_crud.get_order_by_id(order_id, db)
+    if not order:
+        logging.error('A problem occurred when trying to update order:\n'
+                      'Order_id {} not found!'.format(order_id))
+        raise HTTPException(status_code=404)
+
+    new_order_status = order_status.upper()
+    valid_status = ['TRANSMITTED', 'PREPARING', 'IN_DELIVERY', 'COMPLETED']
+    if new_order_status not in valid_status:
+        logging.error('A problem occurred when trying to update order status:\n'
+                      'New Status: {} is invalid!'.format(order_status))
+        raise HTTPException(status_code=422)
+
+    order_crud.update_order_status(order, OrderStatus(new_order_status), db)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
