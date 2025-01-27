@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
@@ -15,6 +16,7 @@ from app.api.v1.endpoints.pizza_type.schemas import \
     PizzaTypeSchema, \
     PizzaTypeCreateSchema, \
     PizzaTypeToppingQuantityCreateSchema
+from app.api.v1.endpoints.sauce.schemas import SauceSchema
 from app.database.connection import SessionLocal
 
 router = APIRouter()
@@ -51,6 +53,12 @@ def create_pizza_type(
     if not dough:
         logging.error('A problem occurred when trying to create pizza: Dough_id {} not found!'
                       .format(pizza_type.dough_id))
+        raise HTTPException(status_code=404)
+
+    sauce = sauce_crud.get_sauce_by_id(pizza_type.sauce_id, db)
+    if not sauce:
+        logging.error('A problem occurred when trying to create pizza: Sauce_id {} not found!'
+                      .format(pizza_type.sauce_id))
         raise HTTPException(status_code=404)
 
     new_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
@@ -214,3 +222,16 @@ def get_pizza_type_dough(
     dough = pizza_type.dough
 
     return dough
+
+
+@router.get('/{pizza_type_id}/sauce', response_model=SauceSchema, tags=['pizza_type'])
+def get_pizza_type_sauce(pizza_type_id: uuid.UUID, response: Response, db: Session = Depends(get_db)):
+    pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+
+    if not pizza_type:
+        logging.error('A problem occurred when trying to get dough of pizza: Pizza_type_id {} not found!'
+                      .format(pizza_type_id))
+        raise HTTPException(status_code=404)
+
+    sauce = pizza_type.sauce
+    return sauce
