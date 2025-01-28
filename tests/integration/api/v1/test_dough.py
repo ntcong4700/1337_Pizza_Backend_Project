@@ -75,6 +75,6 @@ def test_dough_crud(db):
     doughs = dough_crud.get_all_doughs(db)
     assert len(doughs) == number_of_doughs_before
 
-    # Assert: Correct user was deleted from database
+    # Assert: Correct dough was deleted from database
     deleted_dough = dough_crud.get_dough_by_id(created_dough_id, db)
     assert deleted_dough is None

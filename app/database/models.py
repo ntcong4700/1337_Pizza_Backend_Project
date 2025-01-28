@@ -37,6 +37,9 @@ class PizzaType(Base):
                                                                       back_populates='pizza_type')
     type: Mapped[str] = mapped_column(nullable=True)
 
+    sauce_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('sauce.id'), nullable=False)
+    sauce: Mapped['Sauce'] = relationship()
+
     __mapper_args__ = {
         'polymorphic_identity': 'PizzaType',
         'polymorphic_on': type,
@@ -86,6 +89,20 @@ class Dough(Base):
 
     def __repr__(self):
         return "Dough(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
+            % (self.id, self.name, self.price, self.description, self.stock)
+
+
+class Sauce(Base):
+    __tablename__ = 'sauce'
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(unique=True, nullable=False)
+    price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    description: Mapped[str] = mapped_column(nullable=False, default='')
+    stock: Mapped[int] = mapped_column(CheckConstraint('stock >= 0'), nullable=False)
+
+    def __repr__(self):
+        return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s')" \
             % (self.id, self.name, self.price, self.description, self.stock)
 
 

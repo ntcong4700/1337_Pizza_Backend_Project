@@ -10,6 +10,9 @@ def ingredients_are_available(pizza_type: PizzaType):
         logging.info('Not enough stock of dough: {}'.format(pizza_type.dough.name))
         return False
 
+    if pizza_type.sauce.stock == 0:
+        logging.info('Not enough stock of sauce: {}'.format(pizza_type.sauce.name))
+
     for topping_quantity in pizza_type.toppings:
         if topping_quantity.topping.stock < topping_quantity.quantity:
             logging.info('Not enough stock of topping: {}\n'
@@ -24,20 +27,19 @@ def ingredients_are_available(pizza_type: PizzaType):
 
 def reduce_stock_of_ingredients(pizza_type: PizzaType, db: Session):
     pizza_type.dough.stock -= 1
-    logging.info('Reduced stock of dough {}.'.format(pizza_type.dough.name))
+    pizza_type.sauce.stock -= 1
+
     for topping_quantity in pizza_type.toppings:
         topping_quantity.topping.stock -= topping_quantity.quantity
-        logging.info('Reduced stock of topping {}.'.format(topping_quantity.topping.name))
 
     db.commit()
 
 
 def increase_stock_of_ingredients(pizza_type: PizzaType, db: Session):
     pizza_type.dough.stock += 1
-    logging.info('Increased stock of dough {}.'.format(pizza_type.dough.name))
+    pizza_type.sauce.stock += 1
 
     for topping_quantity in pizza_type.toppings:
         topping_quantity.topping.stock += topping_quantity.quantity
-        logging.info('Increased stock of topping {}.'.format(topping_quantity.topping.name))
 
     db.commit()

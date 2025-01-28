@@ -6,6 +6,7 @@ import app.api.v1.endpoints.order.address.crud as address_crud
 import app.api.v1.endpoints.pizza_type.crud as pt_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.beverage.crud as beverage_crud
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema, OrderStatus, OrderBeverageQuantityCreateSchema
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
@@ -13,6 +14,7 @@ from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema as PTCS
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
+from app.api.v1.endpoints.sauce.schemas import SauceCreateSchema
 
 from app.database.connection import SessionLocal
 
@@ -98,12 +100,15 @@ def test_order_crud(db):
                                                          description=new_dough_description,
                                                          stock=new_stock), db)
 
+    sauce_name = 'test_sauce'
+    db_sauce = sauce_crud.create_sauce(SauceCreateSchema(name=sauce_name), db)
+
     new_pizza_type_name = 'test_pizza_type'
     new_pizza_price = Decimal('9.2')
     new_description = 'test_description'
 
     pizza_type = PTCS(name=new_pizza_type_name, price=new_pizza_price,
-                      description=new_description, dough_id=db_dough.id)
+                      description=new_description, dough_id=db_dough.id, sauce_id=db_sauce.id)
 
     db_pizza_type = pt_crud.create_pizza_type(pizza_type, db)
 
@@ -190,3 +195,4 @@ def test_order_crud(db):
     pt_crud.delete_pizza_type_by_id(db_pizza_type.id, db)
     dough_crud.delete_dough_by_id(db_dough.id, db)
     beverage_crud.delete_beverage_by_id(db_beverage.id, db)
+    sauce_crud.delete_sauce_by_id(db_sauce.id, db)

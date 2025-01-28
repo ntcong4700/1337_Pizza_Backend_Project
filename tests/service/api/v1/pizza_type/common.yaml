@@ -20,3 +20,7 @@ variables:
   dough_description: "Test Dough"
   dough_stock: 10
 
+  sauce_name: "Whole Grain Sauce"
+  sauce_price: 2.50
+  sauce_description: "Test Sauce"
+  sauce_stock: 10

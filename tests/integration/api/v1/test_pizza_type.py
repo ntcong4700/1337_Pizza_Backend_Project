@@ -4,11 +4,13 @@ import app.api.v1.endpoints.pizza_type.crud as pt_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
 import app.api.v1.endpoints.order.stock_logic.stock_ingredients_crud as stock_ingredients_crud
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 
 from app.api.v1.endpoints.pizza_type.schemas import (PizzaTypeCreateSchema as PTCS,
                                                      PizzaTypeToppingQuantityCreateSchema as PTTQCS)
 from app.api.v1.endpoints.topping.schemas import ToppingCreateSchema
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
+from app.api.v1.endpoints.sauce.schemas import SauceCreateSchema
 
 from decimal import Decimal
 
@@ -39,11 +41,14 @@ def test_pizza_type_crud(db):
                                                          description=new_dough_description,
                                                          stock=new_dough_stock), db)
 
+    sauce_name = 'test_sauce'
+    db_sauce = sauce_crud.create_sauce(SauceCreateSchema(name=sauce_name), db)
+
     number_of_pizza_types_before = len(pt_crud.get_all_pizza_types(db))
 
     # Arrange: Instantiate a new pizza_type object
     pizza_type = PTCS(name=new_pizza_type_name, price=new_price,
-                      description=new_description, dough_id=db_dough.id)
+                      description=new_description, dough_id=db_dough.id, sauce_id=db_sauce.id)
 
     # Act: Add pizza_type to database
     db_pizza_type = pt_crud.create_pizza_type(pizza_type, db)
@@ -139,7 +144,8 @@ def test_pizza_type_crud(db):
                               PTCS(name=update_pizza_type_name,
                                    price=update_price,
                                    description=update_description,
-                                   dough_id=db_update_dough.id),
+                                   dough_id=db_update_dough.id,
+                                   sauce_id=db_sauce.id),
                               db)
 
     # Assert: Pizza_type updated successfully
@@ -160,3 +166,4 @@ def test_pizza_type_crud(db):
     topping_crud.delete_topping_by_id(db_topping.id, db)
     dough_crud.delete_dough_by_id(db_dough.id, db)
     dough_crud.delete_dough_by_id(db_update_dough.id, db)
+    sauce_crud.delete_sauce_by_id(db_sauce.id, db)
