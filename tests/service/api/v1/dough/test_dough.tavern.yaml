@@ -57,7 +57,7 @@ stages:
       method: GET
     response:
       status_code: 200
-      json: &another_dough
+      json:
         <<: *dough
         id: "{dough_id}"
 
@@ -147,4 +147,3 @@ stages:
       method: DELETE
     response:
       status_code: 204
-
