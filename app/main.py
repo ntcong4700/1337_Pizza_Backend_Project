@@ -36,7 +36,7 @@ tags_metadata = [
     {
         'name': 'sauce',
         'description': 'Operations with sauce. ',
-    }
+    },
 ]
 
 app = FastAPI(openapi_tags=tags_metadata)
