@@ -59,11 +59,9 @@ def update_sauce(
         sauce_id: uuid.UUID,
         changed_sauce: SauceCreateSchema,
         request: Request,
-        response: Response,
         db: Session = Depends(get_db),
 ):
     sauce_found = sauce_crud.get_sauce_by_id(sauce_id, db)
-    updated_sauce = None
 
     if sauce_found:
         if sauce_found.name == changed_sauce.name:
@@ -72,18 +70,12 @@ def update_sauce(
         else:
             sauce_name_found = sauce_crud.get_sauce_by_name(changed_sauce.name, db)
             if sauce_name_found:
+                logging.warning('{} already exists !'.format(sauce_name_found.name))
                 url = request.url_for('get_sauce', sauce_id=sauce_name_found.id)
-                logging.warning('A problem occurred when trying to update sauce: {} already exists with another id!'
-                                .format(sauce_name_found.name))
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
-            else:
-                updated_sauce = sauce_crud.create_sauce(changed_sauce, db)
-                response.status_code = status.HTTP_201_CREATED
     else:
         logging.error('A problem occurred when trying to update sauce: Sauce_id {} not found!'.format(sauce_id))
         raise HTTPException(status_code=404)
-
-    return updated_sauce
 
 
 @router.delete('/{sauce_id}', response_model=None, tags=['sauce'])
