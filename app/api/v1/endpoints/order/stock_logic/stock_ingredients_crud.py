@@ -12,6 +12,7 @@ def ingredients_are_available(pizza_type: PizzaType):
 
     if pizza_type.sauce.stock == 0:
         logging.info('Not enough stock of sauce: {}'.format(pizza_type.sauce.name))
+        return False
 
     for topping_quantity in pizza_type.toppings:
         if topping_quantity.topping.stock < topping_quantity.quantity:
