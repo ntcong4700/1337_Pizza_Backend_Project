@@ -73,6 +73,9 @@ def update_sauce(
                 logging.warning('{} already exists !'.format(sauce_name_found.name))
                 url = request.url_for('get_sauce', sauce_id=sauce_name_found.id)
                 return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
+            else:
+                sauce_crud.update_sauce(sauce_found, changed_sauce, db)
+                return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
         logging.error('A problem occurred when trying to update sauce: Sauce_id {} not found!'.format(sauce_id))
         raise HTTPException(status_code=404)
