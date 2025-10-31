@@ -5,6 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import router as api_v1_router
+from app.database.connection import db_engine
+from app.database.models import Base
 
 logging.basicConfig(format='%(asctime)s:%(levelname)s:%(message)s', level=logging.DEBUG)  # NOSONAR
 
@@ -40,6 +42,13 @@ tags_metadata = [
 ]
 
 app = FastAPI(openapi_tags=tags_metadata)
+
+
+@app.on_event('startup')
+def startup_event():
+    """Create database tables on application startup."""
+    Base.metadata.create_all(bind=db_engine)
+
 
 origins = [
     'http://localhost',
